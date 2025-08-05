@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react"
-import { Article, ApiResponse } from "../types/api"
+import type { Article, ApiResponse } from "../types/api"
 import { SpaceflightNewsAPI } from "../services/api"
 
 interface UseArticlesState {
@@ -43,9 +43,9 @@ export const useArticles = (
             : response.results,
           loading: false,
           hasMore: response.next !== null,
-          offset: offset,
+          offset,
         }))
-      } catch (error) {
+      } catch {
         setState((prev) => ({
           ...prev,
           loading: false,

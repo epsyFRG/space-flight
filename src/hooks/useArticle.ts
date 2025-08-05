@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react"
-import { ArticleDetailResponse } from "../types/api"
+import type { ArticleDetailResponse } from "../types/api"
 import { SpaceflightNewsAPI } from "../services/api"
 
 interface UseArticleState {
@@ -33,7 +33,7 @@ export const useArticle = (id: string | undefined): UseArticleReturn => {
       setState((prev) => ({ ...prev, loading: true, error: null }))
       const article = await SpaceflightNewsAPI.getArticleById(parseInt(id))
       setState((prev) => ({ ...prev, article, loading: false }))
-    } catch (error) {
+    } catch {
       setState((prev) => ({
         ...prev,
         loading: false,

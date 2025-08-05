@@ -44,4 +44,4 @@ export interface ApiResponse {
   results: Article[]
 }
 
-export interface ArticleDetailResponse extends Article {}
+export type ArticleDetailResponse = Article

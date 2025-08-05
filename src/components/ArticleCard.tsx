@@ -1,7 +1,14 @@
 import React from "react"
 import { Card, Badge } from "react-bootstrap"
 import { Link } from "react-router-dom"
-import { Article } from "../types/api"
+import {
+  Calendar,
+  Person,
+  Rocket,
+  CalendarEvent,
+  Star,
+} from "react-bootstrap-icons"
+import type { Article } from "../types/api"
 
 interface ArticleCardProps {
   article: Article
@@ -20,7 +27,7 @@ const ArticleCard: React.FC<ArticleCardProps> = ({ article }) => {
   }
 
   return (
-    <Card className="h-100 shadow-sm hover-shadow">
+    <Card className="h-100 shadow-sm hover-shadow article-card">
       <Card.Img
         variant="top"
         src={article.image_url}
@@ -36,7 +43,12 @@ const ArticleCard: React.FC<ArticleCardProps> = ({ article }) => {
           <Badge bg="primary" className="me-2">
             {article.news_site}
           </Badge>
-          {article.featured && <Badge bg="warning">Featured</Badge>}
+          {article.featured && (
+            <Badge bg="warning">
+              <Star className="me-1" />
+              Featured
+            </Badge>
+          )}
         </div>
 
         <Card.Title className="h5 mb-3">
@@ -48,7 +60,8 @@ const ArticleCard: React.FC<ArticleCardProps> = ({ article }) => {
           </Link>
         </Card.Title>
 
-        <Card.Text className="text-muted small mb-2">
+        <Card.Text className="text-muted small mb-2 d-flex align-items-center">
+          <Calendar className="me-1" size={12} />
           {formatDate(article.published_at)}
         </Card.Text>
 
@@ -59,7 +72,8 @@ const ArticleCard: React.FC<ArticleCardProps> = ({ article }) => {
         </Card.Text>
 
         {article.authors.length > 0 && (
-          <Card.Text className="text-muted small mt-auto">
+          <Card.Text className="text-muted small mt-auto d-flex align-items-center">
+            <Person className="me-1" size={12} />
             <strong>Autore:</strong> {article.authors[0].name}
           </Card.Text>
         )}
@@ -67,12 +81,14 @@ const ArticleCard: React.FC<ArticleCardProps> = ({ article }) => {
         <div className="mt-2">
           {article.launches.length > 0 && (
             <Badge bg="success" className="me-1">
+              <Rocket className="me-1" size={10} />
               {article.launches.length} Launch
               {article.launches.length > 1 ? "es" : ""}
             </Badge>
           )}
           {article.events.length > 0 && (
             <Badge bg="info">
+              <CalendarEvent className="me-1" size={10} />
               {article.events.length} Event
               {article.events.length > 1 ? "s" : ""}
             </Badge>

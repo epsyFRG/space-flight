@@ -1,5 +1,11 @@
 import React from "react"
 import { Container, Row, Col, Spinner, Alert, Button } from "react-bootstrap"
+import {
+  Rocket,
+  ArrowClockwise,
+  PlusLg,
+  ExclamationTriangle,
+} from "react-bootstrap-icons"
 import { useArticles } from "../hooks/useArticles"
 import ArticleCard from "./ArticleCard"
 
@@ -10,10 +16,15 @@ const ArticleList: React.FC = () => {
   if (loading && articles.length === 0) {
     return (
       <Container className="text-center py-5">
-        <Spinner animation="border" role="status" variant="primary">
-          <span className="visually-hidden">Caricamento...</span>
-        </Spinner>
-        <p className="mt-3">Caricamento articoli...</p>
+        <div className="d-flex justify-content-center mb-3">
+          <Spinner animation="border" role="status" variant="primary">
+            <span className="visually-hidden">Caricamento...</span>
+          </Spinner>
+        </div>
+        <p className="mt-3 text-muted">
+          <ArrowClockwise className="me-2" />
+          Caricamento articoli...
+        </p>
       </Container>
     )
   }
@@ -22,9 +33,13 @@ const ArticleList: React.FC = () => {
     return (
       <Container className="py-5">
         <Alert variant="danger">
-          <Alert.Heading>Errore</Alert.Heading>
+          <Alert.Heading>
+            <ExclamationTriangle className="me-2" />
+            Errore
+          </Alert.Heading>
           <p>{error}</p>
           <Button variant="outline-danger" onClick={refresh}>
+            <ArrowClockwise className="me-2" />
             Riprova
           </Button>
         </Alert>
@@ -36,7 +51,10 @@ const ArticleList: React.FC = () => {
     <Container className="py-4">
       <Row className="mb-4">
         <Col>
-          <h1 className="display-4 text-center mb-2">🚀 Spaceflight News</h1>
+          <h1 className="display-4 text-center mb-2">
+            <Rocket className="me-3" size={48} />
+            Spaceflight News
+          </h1>
           <p className="text-center text-muted">
             Le ultime notizie dal mondo dell'esplorazione spaziale
           </p>
@@ -73,7 +91,10 @@ const ArticleList: React.FC = () => {
                   Caricamento...
                 </>
               ) : (
-                "Carica altri articoli"
+                <>
+                  <PlusLg className="me-2" />
+                  Carica altri articoli
+                </>
               )}
             </Button>
           </Col>

@@ -1,4 +1,4 @@
-import { ApiResponse, ArticleDetailResponse } from "../types/api"
+import type { ApiResponse, ArticleDetailResponse } from "../types/api"
 
 const BASE_URL = "https://api.spaceflightnewsapi.net/v4"
 

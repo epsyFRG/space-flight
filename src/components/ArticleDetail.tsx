@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react"
+import React, { useState, useEffect, useCallback } from "react"
 import { useParams, Link } from "react-router-dom"
 import {
   Container,
@@ -10,7 +10,19 @@ import {
   Badge,
   Card,
 } from "react-bootstrap"
-import { ArticleDetailResponse } from "../types/api"
+import {
+  ArrowLeft,
+  Calendar,
+  Clock,
+  Person,
+  BoxArrowUpRight,
+  Rocket,
+  CalendarEvent,
+  ExclamationTriangle,
+  ArrowClockwise,
+  Star,
+} from "react-bootstrap-icons"
+import type { ArticleDetailResponse } from "../types/api"
 import { SpaceflightNewsAPI } from "../services/api"
 
 interface ArticleDetailState {
@@ -38,7 +50,7 @@ const ArticleDetail: React.FC = () => {
     })
   }
 
-  const loadArticle = async () => {
+  const loadArticle = useCallback(async () => {
     if (!id) {
       setState((prev) => ({
         ...prev,
@@ -50,28 +62,33 @@ const ArticleDetail: React.FC = () => {
 
     try {
       setState((prev) => ({ ...prev, loading: true, error: null }))
-      const article = await SpaceflightNewsAPI.getArticleById(parseInt(id))
-      setState((prev) => ({ ...prev, article, loading: false }))
-    } catch (error) {
+      const articolo = await SpaceflightNewsAPI.getArticleById(parseInt(id))
+      setState((prev) => ({ ...prev, article: articolo, loading: false }))
+    } catch {
       setState((prev) => ({
         ...prev,
         loading: false,
         error: "Errore nel caricamento dell'articolo. Riprova più tardi.",
       }))
     }
-  }
+  }, [id])
 
   useEffect(() => {
     loadArticle()
-  }, [id])
+  }, [loadArticle])
 
   if (state.loading) {
     return (
       <Container className="text-center py-5">
-        <Spinner animation="border" role="status" variant="primary">
-          <span className="visually-hidden">Caricamento...</span>
-        </Spinner>
-        <p className="mt-3">Caricamento articolo...</p>
+        <div className="d-flex justify-content-center mb-3">
+          <Spinner animation="border" role="status" variant="primary">
+            <span className="visually-hidden">Caricamento...</span>
+          </Spinner>
+        </div>
+        <p className="mt-3 text-muted">
+          <ArrowClockwise className="me-2" />
+          Caricamento articolo...
+        </p>
       </Container>
     )
   }
@@ -80,7 +97,10 @@ const ArticleDetail: React.FC = () => {
     return (
       <Container className="py-5">
         <Alert variant="danger">
-          <Alert.Heading>Errore</Alert.Heading>
+          <Alert.Heading>
+            <ExclamationTriangle className="me-2" />
+            Errore
+          </Alert.Heading>
           <p>{state.error || "Articolo non trovato"}</p>
           <div>
             <Button
@@ -88,10 +108,14 @@ const ArticleDetail: React.FC = () => {
               onClick={loadArticle}
               className="me-2"
             >
+              <ArrowClockwise className="me-2" />
               Riprova
             </Button>
             <Link to="/">
-              <Button variant="primary">Torna alla home</Button>
+              <Button variant="primary">
+                <ArrowLeft className="me-2" />
+                Torna alla home
+              </Button>
             </Link>
           </div>
         </Alert>
@@ -103,39 +127,53 @@ const ArticleDetail: React.FC = () => {
 
   return (
     <Container className="py-4">
-      {/* Breadcrumb */}
       <Row className="mb-3">
         <Col>
-          <Link to="/" className="text-decoration-none">
-            ← Torna agli articoli
+          <Link
+            to="/"
+            className="text-decoration-none d-flex align-items-center"
+          >
+            <ArrowLeft className="me-2" />
+            Torna agli articoli
           </Link>
         </Col>
       </Row>
 
-      {/* Header dell'articolo */}
       <Row className="mb-4">
         <Col>
           <div className="mb-3">
             <Badge bg="primary" className="me-2">
               {article.news_site}
             </Badge>
-            {article.featured && <Badge bg="warning">Featured</Badge>}
+            {article.featured && (
+              <Badge bg="warning">
+                <Star className="me-1" />
+                Featured
+              </Badge>
+            )}
           </div>
 
           <h1 className="display-5 mb-3">{article.title}</h1>
 
           <div className="text-muted mb-3">
-            <small>
+            <small className="d-flex align-items-center">
+              <Calendar className="me-1" />
               Pubblicato il {formatDate(article.published_at)}
               {article.updated_at !== article.published_at && (
-                <> • Aggiornato il {formatDate(article.updated_at)}</>
+                <>
+                  <Clock className="ms-3 me-1" />
+                  Aggiornato il {formatDate(article.updated_at)}
+                </>
               )}
             </small>
           </div>
 
           {article.authors.length > 0 && (
             <div className="mb-3">
-              <strong>Autore{article.authors.length > 1 ? "i" : ""}:</strong>{" "}
+              <strong>
+                <Person className="me-2" />
+                Autore{article.authors.length > 1 ? "i" : ""}:
+              </strong>{" "}
               {article.authors.map((author, index) => (
                 <span key={index}>
                   {author.name}
@@ -151,7 +189,6 @@ const ArticleDetail: React.FC = () => {
         </Col>
       </Row>
 
-      {/* Immagine principale */}
       <Row className="mb-4">
         <Col>
           <img
@@ -167,7 +204,6 @@ const ArticleDetail: React.FC = () => {
         </Col>
       </Row>
 
-      {/* Contenuto principale */}
       <Row>
         <Col lg={8}>
           <div className="mb-4">
@@ -183,12 +219,12 @@ const ArticleDetail: React.FC = () => {
               rel="noopener noreferrer"
               size="lg"
             >
-              Leggi l'articolo completo →
+              <BoxArrowUpRight className="me-2" />
+              Leggi l'articolo completo
             </Button>
           </div>
         </Col>
 
-        {/* Sidebar con informazioni aggiuntive */}
         <Col lg={4}>
           {(article.launches.length > 0 || article.events.length > 0) && (
             <Card className="mb-4">
@@ -202,6 +238,7 @@ const ArticleDetail: React.FC = () => {
                     {article.launches.map((launch, index) => (
                       <div key={index} className="mb-2">
                         <Badge bg="success" className="me-2">
+                          <Rocket className="me-1" />
                           Launch
                         </Badge>
                         <small className="text-muted">
@@ -220,6 +257,7 @@ const ArticleDetail: React.FC = () => {
                     {article.events.map((event, index) => (
                       <div key={index} className="mb-2">
                         <Badge bg="info" className="me-2">
+                          <CalendarEvent className="me-1" />
                           Event
                         </Badge>
                         <small className="text-muted">
@@ -235,7 +273,6 @@ const ArticleDetail: React.FC = () => {
             </Card>
           )}
 
-          {/* Informazioni sull'autore */}
           {article.authors.length > 0 &&
             article.authors.some((author) => author.socials) && (
               <Card>
@@ -255,6 +292,7 @@ const ArticleDetail: React.FC = () => {
                                 variant="outline-dark"
                                 href={author.socials.x}
                                 target="_blank"
+                                className="social-btn"
                               >
                                 X (Twitter)
                               </Button>
@@ -265,6 +303,7 @@ const ArticleDetail: React.FC = () => {
                                 variant="outline-primary"
                                 href={author.socials.linkedin}
                                 target="_blank"
+                                className="social-btn"
                               >
                                 LinkedIn
                               </Button>
@@ -275,6 +314,7 @@ const ArticleDetail: React.FC = () => {
                                 variant="outline-danger"
                                 href={author.socials.youtube}
                                 target="_blank"
+                                className="social-btn"
                               >
                                 YouTube
                               </Button>
@@ -285,6 +325,7 @@ const ArticleDetail: React.FC = () => {
                                 variant="outline-warning"
                                 href={author.socials.instagram}
                                 target="_blank"
+                                className="social-btn"
                               >
                                 Instagram
                               </Button>
@@ -295,6 +336,7 @@ const ArticleDetail: React.FC = () => {
                                 variant="outline-info"
                                 href={author.socials.mastodon}
                                 target="_blank"
+                                className="social-btn"
                               >
                                 Mastodon
                               </Button>
@@ -305,6 +347,7 @@ const ArticleDetail: React.FC = () => {
                                 variant="outline-secondary"
                                 href={author.socials.bluesky}
                                 target="_blank"
+                                className="social-btn"
                               >
                                 Bluesky
                               </Button>
